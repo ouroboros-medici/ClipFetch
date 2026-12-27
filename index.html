@@ -2,8 +2,8 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClipFetch — Téléchargeur Vidéo HD Rapide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ClipFetch PRO — Studio Téléchargement Vidéo HD</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#09090b" />
   <link rel="icon" type="image/png" href="/icon-192.png" />
@@ -13,26 +13,35 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.18), transparent 45%),
-                  radial-gradient(circle at 90% 85%, rgba(236, 72, 153, 0.12), transparent 45%),
-                  #09090b;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(99, 102, 241, 0.22), transparent 48%),
+        radial-gradient(circle at 95% 85%, rgba(236, 72, 153, 0.14), transparent 42%),
+        radial-gradient(circle at 5% 75%, rgba(16, 185, 129, 0.10), transparent 40%),
+        #09090b;
       min-height: 100vh;
     }
     .glass {
       background: rgba(24, 24, 27, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.09);
     }
     .gradient-text {
-      background: linear-gradient(135deg, #c7d2fe 0%, #f472b6 55%, #fb923c 100%);
+      background: linear-gradient(135deg, #c7d2fe 0%, #f472b6 52%, #fb923c 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+    .shimmer-bar {
+      background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1, #10b981);
+      background-size: 250% 100%;
+      animation: shimmer 2s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 250% 50%; }
     }
     .toast-enter {
       animation: slideUp 0.22s ease-out forwards;
@@ -44,37 +53,43 @@
   </style>
 </head>
 <body class="text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
-  <!-- Minimal Top Bar -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
+  <!-- Sticky Compact Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/85 backdrop-blur-xl">
     <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
       <div class="flex items-center gap-2.5">
-        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-400 shadow-lg shadow-indigo-500/20">
+        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-400 shadow-lg shadow-indigo-500/25">
           <i data-lucide="download" class="h-4 w-4 text-white"></i>
         </div>
-        <span class="text-base font-bold tracking-tight text-white">ClipFetch</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-base font-bold tracking-tight text-white">ClipFetch</span>
+          <span class="rounded-md bg-gradient-to-r from-indigo-500/25 to-fuchsia-500/25 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-indigo-300 ring-1 ring-indigo-500/30">PRO</span>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="btnInstallPwa" type="button" class="hidden items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25">
+          <i data-lucide="smartphone" class="h-3.5 w-3.5"></i>
+          <span>Installer</span>
+        </button>
         <button id="btnServerStatus" type="button" class="flex items-center gap-1.5 rounded-full border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-indigo-400/50 hover:text-white">
           <span id="statusDot" class="h-2 w-2 rounded-full bg-amber-400"></span>
           <span id="statusLabel">Serveur</span>
         </button>
-        <button id="btnOpenGuide" type="button" class="flex items-center gap-1.5 rounded-full bg-indigo-600/20 px-3 py-1.5 text-xs font-medium text-indigo-300 ring-1 ring-indigo-500/30 transition hover:bg-indigo-600/30 hover:text-white">
+        <button id="btnOpenGuide" type="button" title="Déployer / Aide" class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600/20 text-indigo-300 ring-1 ring-indigo-500/30 transition hover:bg-indigo-600/30 hover:text-white">
           <i data-lucide="rocket" class="h-3.5 w-3.5"></i>
-          <span>Déployer</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-2xl px-4 pb-16 pt-8 sm:pt-12">
-    <!-- Focused Hero -->
+  <main class="mx-auto max-w-2xl px-4 pb-20 pt-7 sm:pt-10">
+    <!-- Hero -->
     <section class="text-center">
       <h1 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
         Collez. <span class="gradient-text">Téléchargez en HD.</span>
       </h1>
       <p class="mt-2 text-xs text-zinc-400 sm:text-sm">
-        TikTok sans filigrane · YouTube · Facebook · Instagram · Snapchat · Pinterest
+        TikTok · YouTube · Facebook · Instagram · Snapchat · Pinterest · X · 1000+ sites
       </p>
     </section>
 
@@ -104,31 +119,36 @@
           </div>
         </div>
 
-        <!-- Live Platform Detection Pill (appears instantly on paste/typing) -->
-        <div id="liveDetectionBar" class="hidden items-center justify-between rounded-xl bg-zinc-950/70 px-3.5 py-2 text-xs ring-1 ring-white/10">
-          <div class="flex items-center gap-2 min-w-0">
+        <!-- Live Platform Detection Pill -->
+        <div id="liveDetectionBar" class="hidden items-center justify-between gap-2 rounded-xl bg-zinc-950/75 px-3.5 py-2 text-xs ring-1 ring-white/10">
+          <div class="flex min-w-0 items-center gap-2">
             <span id="livePlatformBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"></span>
             <span id="livePlatformNote" class="truncate text-zinc-400"></span>
           </div>
-          <button id="btnPreviewMeta" type="button" class="shrink-0 text-[11px] font-medium text-indigo-400 hover:text-indigo-300">
-            Aperçu
-          </button>
+          <div class="flex shrink-0 items-center gap-2">
+            <button id="btnPreviewMeta" type="button" class="text-[11px] font-medium text-indigo-400 hover:text-indigo-300">
+              Aperçu
+            </button>
+          </div>
         </div>
 
-        <!-- Quick 1-Tap Quality Presets -->
-        <div class="grid grid-cols-3 gap-2 rounded-2xl bg-zinc-950/80 p-1.5 ring-1 ring-white/10">
-          <button type="button" data-preset="1080" class="preset-btn rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow transition sm:text-sm">
-            Full HD 1080p
+        <!-- 1-Tap Quick Presets -->
+        <div class="grid grid-cols-4 gap-1.5 rounded-2xl bg-zinc-950/80 p-1.5 ring-1 ring-white/10">
+          <button type="button" data-preset="1080" class="preset-btn rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow transition">
+            1080p HD
           </button>
-          <button type="button" data-preset="best" class="preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white sm:text-sm">
+          <button type="button" data-preset="best" class="preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white">
             Max 4K
           </button>
-          <button type="button" data-preset="audio" class="preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white sm:text-sm">
-            Audio MP3
+          <button type="button" data-preset="audio" class="preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white">
+            MP3 320k
+          </button>
+          <button type="button" data-preset="gif" class="preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white">
+            GIF Clip
           </button>
         </div>
 
-        <!-- Huge Primary Download Button + Secondary Queue Button -->
+        <!-- Huge Primary CTA + Add to Queue -->
         <div class="flex gap-2.5">
           <button
             id="btnDownloadMain"
@@ -141,29 +161,37 @@
           <button
             id="btnAddQueueQuick"
             type="button"
-            title="Ajouter à la file d'attente"
+            title="Ajouter à la file d'attente (lot)"
             class="flex items-center justify-center rounded-2xl border border-white/10 bg-zinc-900 px-4 text-zinc-200 transition hover:border-indigo-400/50 hover:bg-zinc-800 hover:text-white active:scale-95"
           >
             <i data-lucide="list-plus" class="h-5 w-5"></i>
           </button>
         </div>
 
-        <!-- Live Progress Indicator -->
-        <div id="downloadProgressBox" class="hidden space-y-1.5 rounded-2xl bg-zinc-950/90 p-3.5 ring-1 ring-emerald-500/30">
-          <div class="flex items-center justify-between text-xs">
-            <span id="downloadProgressLabel" class="font-medium text-emerald-300">Téléchargement HD en cours...</span>
-            <span class="text-zinc-400">yt-dlp + FFmpeg</span>
+        <!-- Real-Time Progress Card (SSE Live Metrics) -->
+        <div id="downloadProgressBox" class="hidden space-y-2.5 rounded-2xl border border-emerald-500/25 bg-zinc-950/95 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="h-2 w-2 shrink-0 animate-ping rounded-full bg-emerald-400"></span>
+              <span id="progressStage" class="truncate text-xs font-semibold text-emerald-300">Connexion au serveur...</span>
+            </div>
+            <span id="progressPct" class="shrink-0 font-mono text-xs font-bold text-white">0%</span>
           </div>
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-            <div class="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"></div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div id="progressBar" class="shimmer-bar h-full rounded-full transition-all duration-300" style="width: 4%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-400">
+            <span id="progressSpeed">Vitesse : --</span>
+            <span id="progressEta">Temps restant : --</span>
           </div>
         </div>
 
-        <!-- Compact Footer Row inside Card: Toggle Advanced Options + Quick Examples -->
+        <!-- Compact Card Footer -->
         <div class="flex items-center justify-between pt-1 text-xs">
           <button id="btnToggleOptions" type="button" class="inline-flex items-center gap-1.5 font-medium text-zinc-400 transition hover:text-white">
             <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i>
-            <span>Paramètres avancés</span>
+            <span>Studio &amp; Paramètres</span>
+            <span id="activeExtrasBadge" class="hidden rounded-full bg-indigo-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-300">Actif</span>
             <i id="optionsChevron" data-lucide="chevron-down" class="h-3.5 w-3.5 transition-transform"></i>
           </button>
 
@@ -173,35 +201,66 @@
           </button>
         </div>
 
-        <!-- Collapsible Advanced Settings Panel (All user-loved options kept intact!) -->
+        <!-- Collapsible Studio & Advanced Settings Panel -->
         <div id="advancedPanel" class="hidden space-y-4 border-t border-white/10 pt-4">
+          <!-- Resolution & Format -->
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label for="qualitySelect" class="mb-1 block text-xs font-medium text-zinc-400">Résolution précise</label>
               <select id="qualitySelect" class="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
-                <option value="best">Meilleure disponible (4K / 1080p+)</option>
+                <option value="best">Meilleure disponible (4K / 8K)</option>
                 <option value="1080" selected>Full HD 1080p (recommandé)</option>
                 <option value="720">HD 720p (léger et rapide)</option>
-                <option value="audio">Audio uniquement (MP3 320 kbps)</option>
+                <option value="480">SD 480p (économie data)</option>
+                <option value="audio">Audio uniquement (MP3 320k)</option>
+                <option value="gif">Clip animé (GIF HD)</option>
               </select>
             </div>
             <div>
               <label for="containerSelect" class="mb-1 block text-xs font-medium text-zinc-400">Format de sortie</label>
               <select id="containerSelect" class="w-full rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
-                <option value="mp4" selected>MP4 (compatible partout)</option>
-                <option value="mkv">MKV (qualité maximale)</option>
-                <option value="mp3">MP3 (audio seul)</option>
+                <option value="mp4" selected>MP4 (CapCut, WhatsApp, Galerie)</option>
+                <option value="mkv">MKV (qualité source brute)</option>
+                <option value="mp3">MP3 (audio 320 kbps)</option>
+                <option value="m4a">M4A (audio Apple/AAC)</option>
+                <option value="gif">GIF animé</option>
               </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-200">
-              <span>Sans filigrane (TikTok / Pinterest)</span>
+          <!-- Video Trimmer (Découpage Début -> Fin) -->
+          <div class="rounded-2xl border border-white/10 bg-zinc-950/75 p-3.5">
+            <label class="flex cursor-pointer items-center justify-between text-xs font-semibold text-zinc-200">
+              <span class="flex items-center gap-2">
+                <i data-lucide="scissors" class="h-4 w-4 text-fuchsia-400"></i>
+                <span>Découper un extrait (sans tout télécharger)</span>
+              </span>
+              <input id="optTrim" type="checkbox" class="h-4 w-4 accent-fuchsia-500" />
+            </label>
+            <div id="trimInputs" class="mt-3 hidden grid-cols-2 gap-3">
+              <div>
+                <label for="trimStart" class="mb-1 block text-[11px] text-zinc-400">Début (mm:ss)</label>
+                <input id="trimStart" type="text" value="00:00" placeholder="00:00" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 font-mono text-xs text-white outline-none focus:border-fuchsia-500" />
+              </div>
+              <div>
+                <label for="trimEnd" class="mb-1 block text-[11px] text-zinc-400">Fin (mm:ss)</label>
+                <input id="trimEnd" type="text" value="00:30" placeholder="00:30" class="w-full rounded-xl border border-white/10 bg-zinc-900 px-3 py-2 font-mono text-xs text-white outline-none focus:border-fuchsia-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Pro Toggles -->
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-xs text-zinc-200">
+              <span>Sans filigrane</span>
               <input id="optNoWatermark" type="checkbox" checked class="h-4 w-4 accent-emerald-500" />
             </label>
-            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs text-zinc-200">
-              <span>Inclure sous-titres (FR)</span>
+            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-xs text-zinc-200">
+              <span>Compatibilité H.264</span>
+              <input id="optH264" type="checkbox" checked class="h-4 w-4 accent-emerald-500" />
+            </label>
+            <label class="flex cursor-pointer items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3 py-2.5 text-xs text-zinc-200">
+              <span>Sous-titres FR</span>
               <input id="optSubtitles" type="checkbox" class="h-4 w-4 accent-emerald-500" />
             </label>
           </div>
@@ -215,9 +274,9 @@
             <code id="ytdlpCmdPreview" class="block overflow-x-auto whitespace-nowrap font-mono text-[11px] text-emerald-300">Collez un lien pour voir la commande...</code>
           </div>
 
-          <!-- Quick Test Samples -->
+          <!-- Quick Samples -->
           <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
-            <span>Exemples :</span>
+            <span>Tester :</span>
             <button type="button" data-sample="https://www.tiktok.com/@creator/video/7419283746192837461" class="sample-btn rounded-lg bg-zinc-900 px-2 py-1 text-zinc-300 ring-1 ring-white/10 hover:bg-zinc-800">TikTok</button>
             <button type="button" data-sample="https://www.youtube.com/watch?v=dQw4w9WgXcQ" class="sample-btn rounded-lg bg-zinc-900 px-2 py-1 text-zinc-300 ring-1 ring-white/10 hover:bg-zinc-800">YouTube</button>
             <button type="button" data-sample="https://www.facebook.com/reel/123456789012345" class="sample-btn rounded-lg bg-zinc-900 px-2 py-1 text-zinc-300 ring-1 ring-white/10 hover:bg-zinc-800">Facebook</button>
@@ -229,80 +288,130 @@
       </form>
     </section>
 
-    <!-- Optional Video Preview Card (only shown when metadata is fetched or requested) -->
+    <!-- Smart Rich Preview Card (Thumbnail + 1-Tap HD Cover Download) -->
     <section id="previewCard" class="mt-4 hidden">
-      <div class="glass flex items-center gap-3.5 rounded-2xl p-3.5">
-        <div class="relative flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-950 ring-1 ring-white/10">
-          <img id="previewImg" src="" alt="Aperçu" class="hidden h-full w-full object-cover" />
+      <div class="glass flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center">
+        <div class="relative flex aspect-video w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-950 ring-1 ring-white/10 sm:h-20 sm:w-32">
+          <img id="previewImg" src="" alt="Aperçu vidéo" class="hidden h-full w-full object-cover" />
           <i id="previewIcon" data-lucide="film" class="h-6 w-6 text-zinc-500"></i>
           <span id="previewDuration" class="absolute bottom-1 right-1 hidden rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white"></span>
         </div>
         <div class="min-w-0 flex-1">
           <p id="previewTitle" class="truncate text-sm font-semibold text-white"></p>
           <p id="previewMeta" class="mt-0.5 truncate text-xs text-zinc-400"></p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button id="btnDownloadThumb" type="button" class="inline-flex items-center gap-1 rounded-lg bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-indigo-600 hover:text-white">
+              <i data-lucide="image" class="h-3 w-3"></i>
+              <span>Miniature HD</span>
+            </button>
+            <button id="btnClosePreview" type="button" class="rounded-lg px-2 py-1 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-white">
+              Fermer
+            </button>
+          </div>
         </div>
-        <button id="btnClosePreview" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">
-          <i data-lucide="x" class="h-4 w-4"></i>
-        </button>
       </div>
     </section>
 
-    <!-- Compact Activity Drawer (Queue & History) -->
+    <!-- Bottom Navigation Tabs: Récents / File (Lot) / Stats -->
     <section class="mt-7">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-        <div class="flex items-center gap-1.5 rounded-xl bg-zinc-900/90 p-1 ring-1 ring-white/10">
+        <div class="flex items-center gap-1 rounded-xl bg-zinc-900/90 p-1 ring-1 ring-white/10">
           <button id="tabHistory" type="button" class="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white">
             Récents (<span id="historyCount">0</span>)
           </button>
           <button id="tabQueue" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-white">
             File (<span id="queueCount">0</span>)
           </button>
+          <button id="tabStats" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-white">
+            Stats
+          </button>
         </div>
 
-        <div id="queueExportActions" class="hidden flex-wrap items-center gap-1.5">
-          <button id="btnExportBat" type="button" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 hover:text-white">
-            .bat (Windows)
+        <div id="queueBatchActions" class="hidden flex-wrap items-center gap-1.5">
+          <button id="btnDownloadBatchZip" type="button" class="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1.5 text-[11px] font-bold text-zinc-950 hover:bg-emerald-400">
+            <i data-lucide="package" class="h-3.5 w-3.5"></i>
+            <span>Tout en ZIP</span>
           </button>
-          <button id="btnExportSh" type="button" class="rounded-lg border border-white/10 bg-zinc-900 px-2.5 py-1.5 text-[11px] font-medium text-zinc-300 hover:text-white">
-            .sh (Mac/Linux)
-          </button>
-          <button id="btnClearQueue" type="button" class="rounded-lg px-2 py-1.5 text-[11px] font-medium text-zinc-400 hover:text-red-400">
-            Vider
-          </button>
+          <button id="btnExportBat" type="button" class="rounded-lg border border-white/10 bg-zinc-900 px-2 py-1.5 text-[11px] text-zinc-300 hover:text-white">.bat</button>
+          <button id="btnExportSh" type="button" class="rounded-lg border border-white/10 bg-zinc-900 px-2 py-1.5 text-[11px] text-zinc-300 hover:text-white">.sh</button>
+          <button id="btnClearQueue" type="button" class="rounded-lg px-2 py-1.5 text-[11px] text-zinc-400 hover:text-red-400">Vider</button>
         </div>
       </div>
 
       <div id="panelHistory" class="space-y-2"></div>
       <div id="panelQueue" class="hidden space-y-2"></div>
+      <div id="panelStats" class="hidden space-y-3"></div>
     </section>
   </main>
 
-  <!-- Modal: Connect Backend Server -->
-  <div id="serverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-    <div class="glass w-full max-w-md rounded-2xl p-5 shadow-2xl">
+  <!-- Modal: Server & Engine Control Center (HTTPS + Cookies + 1-Tap yt-dlp Update) -->
+  <div id="serverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass max-h-[88vh] w-full max-w-md overflow-y-auto rounded-2xl p-5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Serveur ClipFetch (HTTPS)</h3>
+        <h3 class="text-base font-bold text-white">Centre Serveur ClipFetch</h3>
         <button id="btnCloseServerModal" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
       </div>
-      <p class="mt-2 text-xs text-zinc-400">
-        Connectez l'URL HTTPS de votre serveur déployé (Render, Railway ou Koyeb) pour activer le téléchargement HD direct en 1 clic.
-      </p>
-      <div class="mt-4 space-y-3">
-        <input
-          id="backendUrlInput"
-          type="url"
-          placeholder="https://mon-clipfetch.onrender.com"
-          class="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
-        />
+
+      <div class="mt-4 space-y-4">
+        <!-- Server URL -->
+        <div>
+          <label for="backendUrlInput" class="mb-1 block text-xs font-medium text-zinc-300">URL HTTPS du serveur</label>
+          <div class="flex gap-2">
+            <input
+              id="backendUrlInput"
+              type="url"
+              placeholder="https://clipfetch-xxxx.onrender.com"
+              class="flex-1 rounded-xl border border-white/10 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-indigo-500"
+            />
+            <button id="btnSaveServer" type="button" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
+              Tester
+            </button>
+          </div>
+        </div>
+
         <div id="serverTestFeedback" class="hidden rounded-xl p-3 text-xs"></div>
-        <div class="flex items-center justify-end gap-2">
-          <button id="btnDisconnectServer" type="button" class="rounded-xl border border-white/10 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">
+
+        <!-- 1-Tap yt-dlp Auto-Update -->
+        <div class="rounded-xl border border-white/10 bg-zinc-950/80 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-white">Moteur yt-dlp</p>
+              <p id="engineVersionText" class="text-[11px] text-zinc-400">Version : non vérifiée</p>
+            </div>
+            <button id="btnUpdateEngine" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3 py-2 text-xs font-semibold text-zinc-100 hover:bg-indigo-600">
+              <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+              <span>Mettre à jour</span>
+            </button>
+          </div>
+          <p class="mt-2 text-[11px] text-zinc-500">Si TikTok, YouTube ou Instagram bloque un jour, cliquez ici pour mettre à jour le moteur à distance.</p>
+        </div>
+
+        <!-- Optional Cookies (Private / Age-restricted content) -->
+        <div class="rounded-xl border border-white/10 bg-zinc-950/80 p-3.5">
+          <label for="cookiesInput" class="flex items-center justify-between text-xs font-semibold text-white">
+            <span>Cookies session (optionnel)</span>
+            <span id="cookiesStatus" class="text-[10px] font-normal text-zinc-400">Aucun</span>
+          </label>
+          <textarea
+            id="cookiesInput"
+            rows="3"
+            placeholder="Collez ici le contenu Netscape cookies.txt uniquement si vous téléchargez une vidéo privée ou avec limite d'âge..."
+            class="mt-2 w-full rounded-xl border border-white/10 bg-zinc-900 p-2.5 font-mono text-[11px] text-zinc-200 placeholder-zinc-500 outline-none focus:border-indigo-500"
+          ></textarea>
+          <div class="mt-2 flex justify-end gap-2">
+            <button id="btnClearCookies" type="button" class="rounded-lg px-2.5 py-1 text-[11px] text-zinc-400 hover:text-red-400">Effacer</button>
+            <button id="btnSaveCookies" type="button" class="rounded-lg bg-zinc-800 px-3 py-1 text-[11px] font-medium text-white hover:bg-zinc-700">Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="flex justify-between pt-1">
+          <button id="btnDisconnectServer" type="button" class="rounded-xl border border-white/10 px-3.5 py-2 text-xs font-medium text-zinc-400 hover:bg-zinc-800 hover:text-white">
             Déconnecter
           </button>
-          <button id="btnSaveServer" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
-            Connecter
+          <button id="btnDoneServerModal" type="button" class="rounded-xl bg-zinc-800 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-700">
+            Fermer
           </button>
         </div>
       </div>
@@ -310,36 +419,20 @@
   </div>
 
   <!-- Modal: Quick Deploy Guide -->
-  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div class="glass max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl p-5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Activer le téléchargement direct (Mobile &amp; PC)</h3>
+        <h3 class="text-base font-bold text-white">Mettre à jour votre serveur ClipFetch PRO</h3>
         <button id="btnCloseGuideModal" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white">
           <i data-lucide="x" class="h-4 w-4"></i>
         </button>
       </div>
       <p class="mt-2 text-xs text-zinc-400">
-        Déployez le pack <code class="text-indigo-300">clipfetch-fullstack.zip</code> (Python + yt-dlp + FFmpeg inclus) pour que le bouton <strong>Télécharger maintenant</strong> enregistre directement la vidéo sur votre téléphone.
+        Dans votre dépôt GitHub <strong>ClipFetch</strong>, remplacez simplement <code class="text-indigo-300">server.py</code> et <code class="text-indigo-300">index.html</code> depuis <code class="text-indigo-300">clipfetch-fullstack.zip</code> : Render redéploie tout seul avec la progression temps réel, le découpeur, le mode GIF, les lots ZIP et le menu Partager Android.
       </p>
-
-      <div class="mt-4 space-y-3 text-xs">
-        <div class="rounded-xl border border-white/10 bg-zinc-950/80 p-3.5">
-          <p class="font-semibold text-white">Sur Mobile (via Render / Railway / Koyeb)</p>
-          <ol class="mt-1.5 list-decimal space-y-1 pl-4 text-zinc-300">
-            <li>Importez le dossier <code class="text-indigo-300">clipfetch-fullstack</code> sur GitHub.</li>
-            <li>Créez un <strong>Web Service Docker</strong> sur Render ou Railway.</li>
-            <li>Ouvrez le lien HTTPS sur votre téléphone et ajoutez-le à l'écran d'accueil.</li>
-          </ol>
-        </div>
-        <div class="rounded-xl border border-white/10 bg-zinc-950/80 p-3.5">
-          <p class="font-semibold text-white">Sur PC / Mac (local)</p>
-          <p class="mt-1 text-zinc-300">Décompressez le ZIP puis lancez <code class="text-emerald-300">start_windows.bat</code> ou <code class="text-emerald-300">bash start_mac_linux.sh</code>.</p>
-        </div>
-      </div>
-
       <div class="mt-4 flex justify-end">
         <button id="btnCloseGuideBottom" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500">
-          Fermer
+          Compris
         </button>
       </div>
     </div>
@@ -351,34 +444,40 @@
   <script>
     const PLATFORMS = [
       { id: 'tiktok', name: 'TikTok', regex: /tiktok\.com/i, badge: 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/30', note: 'Sans filigrane · HD' },
-      { id: 'youtube', name: 'YouTube', regex: /(youtube\.com|youtu\.be)/i, badge: 'bg-red-500/20 text-red-300 ring-1 ring-red-500/30', note: '4K / 1080p / MP3' },
+      { id: 'youtube', name: 'YouTube', regex: /(youtube\.com|youtu\.be)/i, badge: 'bg-red-500/20 text-red-300 ring-1 ring-red-500/30', note: '4K / 1080p / MP3 / Extrait' },
       { id: 'facebook', name: 'Facebook', regex: /(facebook\.com|fb\.watch)/i, badge: 'bg-blue-500/20 text-blue-300 ring-1 ring-blue-500/30', note: 'Vidéos & Reels HD' },
       { id: 'instagram', name: 'Instagram', regex: /instagram\.com/i, badge: 'bg-pink-500/20 text-pink-300 ring-1 ring-pink-500/30', note: 'Reels & Posts publics' },
       { id: 'snapchat', name: 'Snapchat', regex: /snapchat\.com/i, badge: 'bg-yellow-500/20 text-yellow-300 ring-1 ring-yellow-500/30', note: 'Spotlight & Stories publiques' },
       { id: 'pinterest', name: 'Pinterest', regex: /(pinterest\.|pin\.it)/i, badge: 'bg-rose-500/20 text-rose-300 ring-1 ring-rose-500/30', note: 'Vidéos & Pins HD' },
       { id: 'x', name: 'X / Twitter', regex: /(twitter\.com|x\.com)/i, badge: 'bg-zinc-500/20 text-zinc-200 ring-1 ring-zinc-400/30', note: 'Vidéos natives HD' },
+      { id: 'reddit', name: 'Reddit', regex: /(reddit\.com|redd\.it)/i, badge: 'bg-orange-500/20 text-orange-300 ring-1 ring-orange-500/30', note: 'Vidéos + Audio fusionné' },
       { id: 'direct', name: 'Vidéo directe', regex: /\.(mp4|webm|mov)(\?.*)?$/i, badge: 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30', note: 'Téléchargement direct' }
     ];
 
     const state = {
       backendUrl: '',
+      cookiesText: '',
       queue: [],
       history: [],
-      activeTab: 'history'
+      stats: { totalDownloads: 0, byPlatform: {} },
+      activeTab: 'history',
+      currentPreviewThumb: '',
+      deferredInstallPrompt: null,
+      previewTimer: null
     };
+
+    function haptic(ms = 12) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+    }
 
     function loadStorage(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
     function saveStorage(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
     function showToast(message, type = 'info') {
@@ -402,12 +501,10 @@
     function copyText(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(
-          () => showToast('Commande copiée !', 'success'),
+          () => showToast('Copié !', 'success'),
           () => fallbackCopy(text)
         );
-      } else {
-        fallbackCopy(text);
-      }
+      } else { fallbackCopy(text); }
     }
 
     function fallbackCopy(text) {
@@ -417,12 +514,7 @@
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Commande copiée !', 'success');
-      } catch (e) {
-        showToast('Copie impossible', 'error');
-      }
+      try { document.execCommand('copy'); showToast('Copié !', 'success'); } catch (e) { showToast('Copie impossible', 'error'); }
       ta.remove();
     }
 
@@ -438,24 +530,30 @@
         quality: document.getElementById('qualitySelect').value,
         container: document.getElementById('containerSelect').value,
         noWatermark: document.getElementById('optNoWatermark').checked,
-        subtitles: document.getElementById('optSubtitles').checked
+        h264: document.getElementById('optH264').checked,
+        subtitles: document.getElementById('optSubtitles').checked,
+        trim: document.getElementById('optTrim').checked,
+        trimStart: document.getElementById('trimStart').value.trim() || '00:00',
+        trimEnd: document.getElementById('trimEnd').value.trim() || '00:30'
       };
     }
 
     function buildYtdlpCommand(url, opts) {
       const safeUrl = url.replace(/"/g, '\\"');
       const parts = ['yt-dlp'];
-      if (opts.quality === 'audio' || opts.container === 'mp3') {
-        parts.push('-x', '--audio-format mp3', '--audio-quality 0');
+      if (opts.quality === 'audio' || opts.container === 'mp3' || opts.container === 'm4a') {
+        const audioFmt = opts.container === 'm4a' ? 'm4a' : 'mp3';
+        parts.push('-x', `--audio-format ${audioFmt}`, '--audio-quality 0');
       } else {
-        if (opts.quality === '1080') {
-          parts.push('-f "bv*[height<=1080]+ba/b[height<=1080]/best"');
-        } else if (opts.quality === '720') {
-          parts.push('-f "bv*[height<=720]+ba/b[height<=720]/best"');
-        } else {
-          parts.push('-f "bv*+ba/best"');
-        }
+        const vCodec = opts.h264 ? '[vcodec^=avc1]' : '';
+        if (opts.quality === '1080') parts.push(`-f "bv*[height<=1080]${vCodec}+ba/b[height<=1080]/best"`);
+        else if (opts.quality === '720') parts.push(`-f "bv*[height<=720]${vCodec}+ba/b[height<=720]/best"`);
+        else if (opts.quality === '480') parts.push(`-f "bv*[height<=480]${vCodec}+ba/b[height<=480]/best"`);
+        else parts.push(`-f "bv*${vCodec}+ba/best"`);
         parts.push(`--merge-output-format ${opts.container === 'mkv' ? 'mkv' : 'mp4'}`);
+      }
+      if (opts.trim) {
+        parts.push(`--download-sections "*${opts.trimStart}-${opts.trimEnd}"`);
       }
       if (opts.subtitles) {
         parts.push('--write-subs', '--sub-langs "fr,en"', '--embed-subs');
@@ -482,8 +580,8 @@
       document.querySelectorAll('.preset-btn').forEach(btn => {
         const active = btn.dataset.preset === quality;
         btn.className = active
-          ? 'preset-btn rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow transition sm:text-sm'
-          : 'preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white sm:text-sm';
+          ? 'preset-btn rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white shadow transition'
+          : 'preset-btn rounded-xl py-2.5 text-xs font-medium text-zinc-400 transition hover:text-white';
       });
     }
 
@@ -494,14 +592,16 @@
       const btnClear = document.getElementById('btnClearInput');
       const btnText = document.getElementById('btnDownloadMainText');
       const cmdBox = document.getElementById('ytdlpCmdPreview');
+      const extrasBadge = document.getElementById('activeExtrasBadge');
 
       btnClear.classList.toggle('hidden', !url);
+      extrasBadge.classList.toggle('hidden', !(opts.trim || opts.subtitles));
 
       if (!url) {
         bar.classList.add('hidden');
         bar.classList.remove('flex');
         cmdBox.textContent = 'Collez un lien pour voir la commande...';
-        btnText.textContent = opts.quality === 'audio' ? 'Télécharger en MP3' : 'Télécharger maintenant';
+        btnText.textContent = opts.quality === 'audio' ? 'Télécharger en MP3' : (opts.quality === 'gif' ? 'Créer le GIF' : 'Télécharger maintenant');
         return;
       }
 
@@ -509,14 +609,14 @@
       const badge = document.getElementById('livePlatformBadge');
       badge.textContent = platform.name;
       badge.className = `shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${platform.badge}`;
-      document.getElementById('livePlatformNote').textContent = platform.note;
+      document.getElementById('livePlatformNote').textContent = opts.trim ? `Extrait ${opts.trimStart} → ${opts.trimEnd}` : platform.note;
       bar.classList.remove('hidden');
       bar.classList.add('flex');
 
       cmdBox.textContent = buildYtdlpCommand(url, opts);
 
-      const qLabel = opts.quality === 'audio' ? 'MP3' : (opts.quality === 'best' ? '4K / Max' : opts.quality + 'p');
-      btnText.textContent = `Télécharger (${platform.name} · ${qLabel})`;
+      const qLabel = opts.quality === 'audio' ? 'MP3' : (opts.quality === 'gif' ? 'GIF' : (opts.quality === 'best' ? '4K' : opts.quality + 'p'));
+      btnText.textContent = opts.trim ? `Couper & Télécharger (${qLabel})` : `Télécharger (${platform.name} · ${qLabel})`;
     }
 
     function updateServerBadge() {
@@ -529,16 +629,23 @@
         dot.className = 'h-2 w-2 rounded-full bg-amber-400';
         label.textContent = 'Serveur';
       }
+      document.getElementById('cookiesStatus').textContent = state.cookiesText ? 'Actifs' : 'Aucun';
     }
 
-    function recordHistory(url, titleOverride) {
+    function recordActivity(url, titleOverride, countDownload = false) {
       const platform = detectPlatform(url);
       const title = titleOverride || `Vidéo ${platform.name}`;
       state.history = [
         { url, title, platform, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) },
         ...state.history.filter(h => h.url !== url)
-      ].slice(0, 15);
+      ].slice(0, 20);
       saveStorage('clipfetch_history', state.history);
+
+      if (countDownload) {
+        state.stats.totalDownloads = (state.stats.totalDownloads || 0) + 1;
+        state.stats.byPlatform[platform.name] = (state.stats.byPlatform[platform.name] || 0) + 1;
+        saveStorage('clipfetch_stats', state.stats);
+      }
       renderLists();
     }
 
@@ -548,7 +655,7 @@
 
       const hPanel = document.getElementById('panelHistory');
       if (state.history.length === 0) {
-        hPanel.innerHTML = `<div class="rounded-2xl border border-dashed border-white/10 p-5 text-center text-xs text-zinc-500">Vos derniers liens téléchargés apparaîtront ici pour un accès en 1 clic.</div>`;
+        hPanel.innerHTML = `<div class="rounded-2xl border border-dashed border-white/10 p-5 text-center text-xs text-zinc-500">Vos liens récents apparaîtront ici pour un re-téléchargement en 1 tap.</div>`;
       } else {
         hPanel.innerHTML = state.history.map(entry => `
           <div class="glass flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5">
@@ -568,14 +675,14 @@
 
       const qPanel = document.getElementById('panelQueue');
       if (state.queue.length === 0) {
-        qPanel.innerHTML = `<div class="rounded-2xl border border-dashed border-white/10 p-5 text-center text-xs text-zinc-500">Ajoutez plusieurs liens avec le bouton <strong>+</strong> pour exporter un script de téléchargement groupé.</div>`;
+        qPanel.innerHTML = `<div class="rounded-2xl border border-dashed border-white/10 p-5 text-center text-xs text-zinc-500">Ajoutez plusieurs liens avec le bouton <strong>+</strong> puis cliquez sur <strong>Tout en ZIP</strong> pour les télécharger en une seule fois.</div>`;
       } else {
         qPanel.innerHTML = state.queue.map(entry => `
           <div class="glass flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${entry.platform.badge}">${entry.platform.name}</span>
-                <span class="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">${entry.opts.quality === 'audio' ? 'MP3' : entry.opts.quality === 'best' ? '4K' : entry.opts.quality + 'p'}</span>
+                <span class="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] text-zinc-300">${entry.opts.quality === 'audio' ? 'MP3' : entry.opts.quality === 'gif' ? 'GIF' : entry.opts.quality === 'best' ? '4K' : entry.opts.quality + 'p'}</span>
               </div>
               <p class="mt-0.5 truncate text-xs text-zinc-300">${escapeHtml(entry.url)}</p>
             </div>
@@ -589,11 +696,45 @@
         `).join('');
       }
 
+      const sPanel = document.getElementById('panelStats');
+      const total = state.stats.totalDownloads || 0;
+      const entries = Object.entries(state.stats.byPlatform || {}).sort((a, b) => b[1] - a[1]);
+      const bars = entries.length === 0
+        ? `<p class="text-xs text-zinc-500">Aucune statistique enregistrée pour l'instant.</p>`
+        : entries.map(([name, count]) => {
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="font-medium text-zinc-200">${escapeHtml(name)}</span>
+                  <span class="text-zinc-400">${count} (${pct}%)</span>
+                </div>
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+          }).join('');
+
+      sPanel.innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400">Téléchargements</p>
+            <p class="mt-1 text-2xl font-extrabold text-white">${total}</p>
+          </div>
+          <div class="glass rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400">En file d'attente</p>
+            <p class="mt-1 text-2xl font-extrabold text-emerald-400">${state.queue.length}</p>
+          </div>
+        </div>
+        <div class="glass space-y-3 rounded-2xl p-4">
+          <p class="text-xs font-semibold text-zinc-300">Répartition par plateforme</p>
+          ${bars}
+        </div>`;
+
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       }
 
-      // Handle links shared directly from Android Share menu (TikTok, YouTube, Instagram, etc.)
       try {
         const params = new URLSearchParams(window.location.search);
         const sharedRaw = params.get('shared_url') || params.get('shared_text') || '';
@@ -601,6 +742,7 @@
         if (urlMatch) {
           document.getElementById('urlInput').value = urlMatch[0];
           updateLiveUI();
+          if (state.backendUrl) fetchPreview(true);
           window.history.replaceState({}, '', '/');
           showToast('Lien reçu ! Appuyez sur Télécharger', 'success');
         }
@@ -609,7 +751,7 @@
       if (window.lucide) window.lucide.createIcons();
     }
 
-    async function fetchPreview() {
+    async function fetchPreview(silent = false) {
       const url = document.getElementById('urlInput').value.trim();
       if (!url) return;
       const platform = detectPlatform(url);
@@ -620,15 +762,16 @@
       const iconEl = document.getElementById('previewIcon');
       const durEl = document.getElementById('previewDuration');
 
-      titleEl.textContent = `Vidéo ${platform.name}`;
-      metaEl.textContent = url;
-      imgEl.classList.add('hidden');
-      iconEl.classList.remove('hidden');
-      durEl.classList.add('hidden');
-      card.classList.remove('hidden');
-
       if (!state.backendUrl) {
-        showToast('Aperçu rapide (connectez le serveur pour la miniature)', 'info');
+        if (!silent) {
+          titleEl.textContent = `Vidéo ${platform.name}`;
+          metaEl.textContent = url;
+          imgEl.classList.add('hidden');
+          iconEl.classList.remove('hidden');
+          durEl.classList.add('hidden');
+          card.classList.remove('hidden');
+          showToast('Connectez votre serveur pour charger la miniature', 'info');
+        }
         return;
       }
 
@@ -636,37 +779,51 @@
         const resp = await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/analyze`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url })
+          body: JSON.stringify({ url, cookies: state.cookiesText || null })
         });
         if (!resp.ok) throw new Error('Erreur');
         const data = await resp.json();
-        titleEl.textContent = data.title || titleEl.textContent;
+        titleEl.textContent = data.title || `Vidéo ${platform.name}`;
         metaEl.textContent = [data.uploader, data.resolution_max ? `Max ${data.resolution_max}` : ''].filter(Boolean).join(' · ') || url;
+        state.currentPreviewThumb = data.thumbnail || '';
         if (data.thumbnail) {
           imgEl.src = data.thumbnail;
           imgEl.classList.remove('hidden');
           iconEl.classList.add('hidden');
+        } else {
+          imgEl.classList.add('hidden');
+          iconEl.classList.remove('hidden');
         }
         if (data.duration) {
           durEl.textContent = formatDuration(data.duration);
           durEl.classList.remove('hidden');
+        } else {
+          durEl.classList.add('hidden');
         }
-        recordHistory(url, data.title);
+        card.classList.remove('hidden');
+        recordActivity(url, data.title, false);
       } catch (e) {
-        showToast('Impossible de charger la miniature', 'error');
+        if (!silent) showToast('Impossible de charger l’aperçu', 'error');
       }
+    }
+
+    function setProgress(pct, stage, speed = '--', eta = '--') {
+      document.getElementById('progressStage').textContent = stage;
+      document.getElementById('progressPct').textContent = `${Math.round(pct)}%`;
+      document.getElementById('progressBar').style.width = `${Math.max(4, Math.min(100, pct))}%`;
+      document.getElementById('progressSpeed').textContent = `Vitesse : ${speed}`;
+      document.getElementById('progressEta').textContent = `Temps restant : ${eta}`;
     }
 
     async function handleInstantDownload(e) {
       e.preventDefault();
+      haptic(15);
       const url = document.getElementById('urlInput').value.trim();
       if (!url) return;
 
       const platform = detectPlatform(url);
       const opts = getOptions();
-      recordHistory(url);
 
-      // Direct .mp4 / .webm / .mov link
       if (platform.id === 'direct') {
         const a = document.createElement('a');
         a.href = url;
@@ -676,57 +833,135 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
+        recordActivity(url, null, true);
         showToast('Téléchargement direct lancé !', 'success');
         return;
       }
 
-      // Live server download
-      if (state.backendUrl) {
-        const btn = document.getElementById('btnDownloadMain');
-        const box = document.getElementById('downloadProgressBox');
-        const label = document.getElementById('downloadProgressLabel');
-        btn.disabled = true;
-        box.classList.remove('hidden');
-        label.textContent = `Extraction ${platform.name} en cours...`;
-        try {
-          const resp = await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/download`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              url,
-              quality: opts.quality,
-              container: opts.container,
-              no_watermark: opts.noWatermark,
-              subtitles: opts.subtitles
-            })
-          });
-          if (!resp.ok) throw new Error('Erreur serveur');
-          const blob = await resp.blob();
-          const disp = resp.headers.get('content-disposition') || '';
-          const match = disp.match(/filename="?([^"]+)"?/i);
-          const filename = match ? match[1] : `clipfetch_${Date.now()}.${opts.quality === 'audio' ? 'mp3' : opts.container}`;
-          const objUrl = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = objUrl;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-          showToast('Vidéo enregistrée !', 'success');
-        } catch (err) {
-          showToast('Erreur serveur — vérifiez le lien ou réessayez', 'error');
-        } finally {
-          btn.disabled = false;
-          box.classList.add('hidden');
-        }
+      if (!state.backendUrl) {
+        // Preview mode: copy yt-dlp command & show deploy modal
+        recordActivity(url, null, true);
+        copyText(buildYtdlpCommand(url, opts));
+        document.getElementById('guideModal').classList.remove('hidden');
+        document.getElementById('guideModal').classList.add('flex');
         return;
       }
 
-      // Autonomous mode: copy ready command + open deploy modal
-      copyText(buildYtdlpCommand(url, opts));
-      document.getElementById('guideModal').classList.remove('hidden');
-      document.getElementById('guideModal').classList.add('flex');
+      const btn = document.getElementById('btnDownloadMain');
+      const box = document.getElementById('downloadProgressBox');
+      btn.disabled = true;
+      box.classList.remove('hidden');
+      setProgress(5, `Préparation ${platform.name}...`);
+
+      const base = state.backendUrl.replace(/\/$/, '');
+      try {
+        // Start async job with live SSE progress
+        const startResp = await fetch(`${base}/api/jobs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            quality: opts.quality,
+            container: opts.container,
+            no_watermark: opts.noWatermark,
+            h264: opts.h264,
+            subtitles: opts.subtitles,
+            trim: opts.trim,
+            trim_start: opts.trimStart,
+            trim_end: opts.trimEnd,
+            cookies: state.cookiesText || null
+          })
+        });
+
+        if (!startResp.ok) {
+          throw new Error('Impossible de démarrer le téléchargement');
+        }
+        const { job_id } = await startResp.json();
+
+        // Poll job status cleanly every 600ms (100% proxy-safe on Render & mobile)
+        let done = false;
+        while (!done) {
+          await new Promise(r => setTimeout(r, 600));
+          const stResp = await fetch(`${base}/api/jobs/${job_id}`);
+          if (!stResp.ok) throw new Error('Statut indisponible');
+          const st = await stResp.json();
+          setProgress(st.progress || 10, st.stage || 'Téléchargement...', st.speed || '--', st.eta || '--');
+          if (st.status === 'ready') {
+            done = true;
+            setProgress(100, 'Enregistrement sur votre appareil...', st.speed || 'OK', '0s');
+            const a = document.createElement('a');
+            a.href = `${base}/api/jobs/${job_id}/file`;
+            a.download = st.filename || 'clipfetch.mp4';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            recordActivity(url, st.title || null, true);
+            haptic(25);
+            showToast('Téléchargement terminé !', 'success');
+          } else if (st.status === 'error') {
+            throw new Error(st.error || 'Échec de l’extraction');
+          }
+        }
+      } catch (err) {
+        showToast(err.message || 'Erreur serveur — réessayez', 'error');
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => box.classList.add('hidden'), 1800);
+      }
+    }
+
+    async function handleBatchZipDownload() {
+      if (state.queue.length === 0) {
+        showToast('Ajoutez des liens dans la file d’abord', 'error');
+        return;
+      }
+      if (!state.backendUrl) {
+        showToast('Connectez votre serveur pour le téléchargement ZIP', 'info');
+        document.getElementById('guideModal').classList.remove('hidden');
+        document.getElementById('guideModal').classList.add('flex');
+        return;
+      }
+      const btn = document.getElementById('btnDownloadBatchZip');
+      const box = document.getElementById('downloadProgressBox');
+      btn.disabled = true;
+      box.classList.remove('hidden');
+      setProgress(10, `Préparation du lot (${state.queue.length} vidéos)...`);
+
+      const base = state.backendUrl.replace(/\/$/, '');
+      try {
+        const resp = await fetch(`${base}/api/batch`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: state.queue.map(q => ({
+              url: q.url,
+              quality: q.opts.quality,
+              container: q.opts.container,
+              no_watermark: q.opts.noWatermark,
+              h264: q.opts.h264
+            })),
+            cookies: state.cookiesText || null
+          })
+        });
+        if (!resp.ok) throw new Error('Échec du lot ZIP');
+        setProgress(90, 'Compression du pack ZIP...');
+        const blob = await resp.blob();
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = `clipfetch_lot_${state.queue.length}_videos.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+        setProgress(100, 'Pack ZIP prêt !');
+        showToast(`Lot de ${state.queue.length} vidéos téléchargé !`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Erreur lors du téléchargement groupé', 'error');
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => box.classList.add('hidden'), 1500);
+      }
     }
 
     function exportScript(osType) {
@@ -749,7 +984,18 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
-      showToast(`Script ${osType === 'win' ? '.bat' : '.sh'} téléchargé`, 'success');
+      showToast(`Script ${osType === 'win' ? '.bat' : '.sh'} exporté`, 'success');
+    }
+
+    async function checkHealth(silent = true) {
+      if (!state.backendUrl) return;
+      try {
+        const resp = await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/health`);
+        if (!resp.ok) return;
+        const data = await resp.json();
+        document.getElementById('engineVersionText').textContent = `Version : ${data.yt_dlp_version || 'OK'} · FFmpeg ${data.ffmpeg_available ? 'OK' : 'Absent'}`;
+        if (!silent) showToast(`Serveur prêt (yt-dlp ${data.yt_dlp_version})`, 'success');
+      } catch (e) {}
     }
 
     function init() {
@@ -757,16 +1003,43 @@
       if (!state.backendUrl && window.location.protocol.startsWith('http')) {
         state.backendUrl = window.location.origin;
       }
+      state.cookiesText = loadStorage('clipfetch_cookies', '');
       state.queue = loadStorage('clipfetch_queue', []);
       state.history = loadStorage('clipfetch_history', []);
+      state.stats = loadStorage('clipfetch_stats', { totalDownloads: 0, byPlatform: {} });
 
       document.getElementById('backendUrlInput').value = state.backendUrl;
+      document.getElementById('cookiesInput').value = state.cookiesText;
       updateServerBadge();
       renderLists();
       updateLiveUI();
+      checkHealth(true);
+
+      // PWA install button hook
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        const btn = document.getElementById('btnInstallPwa');
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      });
+
+      document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+        if (!state.deferredInstallPrompt) return;
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+        document.getElementById('btnInstallPwa').classList.add('hidden');
+      });
 
       const urlInput = document.getElementById('urlInput');
-      urlInput.addEventListener('input', updateLiveUI);
+      urlInput.addEventListener('input', () => {
+        updateLiveUI();
+        clearTimeout(state.previewTimer);
+        if (state.backendUrl && /^https?:\/\//i.test(urlInput.value.trim())) {
+          state.previewTimer = setTimeout(() => fetchPreview(true), 650);
+        }
+      });
 
       document.getElementById('btnClearInput').addEventListener('click', () => {
         urlInput.value = '';
@@ -776,26 +1049,29 @@
       });
 
       document.getElementById('btnPaste').addEventListener('click', async () => {
+        haptic(10);
         try {
           const text = await navigator.clipboard.readText();
           if (text) {
             urlInput.value = text.trim();
             updateLiveUI();
-            showToast('Lien collé — prêt à télécharger !', 'success');
+            if (state.backendUrl) fetchPreview(true);
+            showToast('Lien collé !', 'success');
           }
         } catch (e) {
-          showToast('Appuyez longuement dans le champ → Coller', 'info');
+          showToast('Appui long dans le champ → Coller', 'info');
           urlInput.focus();
         }
       });
 
       document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          haptic(8);
           const val = btn.dataset.preset;
           document.getElementById('qualitySelect').value = val;
-          if (val === 'audio') {
-            document.getElementById('containerSelect').value = 'mp3';
-          } else if (document.getElementById('containerSelect').value === 'mp3') {
+          if (val === 'audio') document.getElementById('containerSelect').value = 'mp3';
+          else if (val === 'gif') document.getElementById('containerSelect').value = 'gif';
+          else if (['mp3', 'm4a', 'gif'].includes(document.getElementById('containerSelect').value)) {
             document.getElementById('containerSelect').value = 'mp4';
           }
           syncPresetButtons(val);
@@ -803,21 +1079,37 @@
         });
       });
 
-      ['qualitySelect', 'containerSelect', 'optNoWatermark', 'optSubtitles'].forEach(id => {
+      ['qualitySelect', 'containerSelect', 'optNoWatermark', 'optH264', 'optSubtitles', 'trimStart', 'trimEnd'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => {
           const q = document.getElementById('qualitySelect').value;
-          if (id === 'qualitySelect' && q === 'audio') {
-            document.getElementById('containerSelect').value = 'mp3';
+          if (id === 'qualitySelect') {
+            if (q === 'audio') document.getElementById('containerSelect').value = 'mp3';
+            else if (q === 'gif') document.getElementById('containerSelect').value = 'gif';
           }
           syncPresetButtons(q);
           updateLiveUI();
         });
       });
 
+      document.getElementById('optTrim').addEventListener('change', e => {
+        const box = document.getElementById('trimInputs');
+        box.classList.toggle('hidden', !e.target.checked);
+        box.classList.toggle('grid', e.target.checked);
+        updateLiveUI();
+      });
+
       document.getElementById('downloadForm').addEventListener('submit', handleInstantDownload);
-      document.getElementById('btnPreviewMeta').addEventListener('click', fetchPreview);
+      document.getElementById('btnPreviewMeta').addEventListener('click', () => fetchPreview(false));
       document.getElementById('btnClosePreview').addEventListener('click', () => {
         document.getElementById('previewCard').classList.add('hidden');
+      });
+
+      document.getElementById('btnDownloadThumb').addEventListener('click', () => {
+        if (!state.currentPreviewThumb) {
+          showToast('Miniature non disponible', 'error');
+          return;
+        }
+        window.open(state.currentPreviewThumb, '_blank', 'noopener,noreferrer');
       });
 
       document.getElementById('btnToggleOptions').addEventListener('click', () => {
@@ -829,10 +1121,7 @@
 
       const copyCurrentCmd = () => {
         const url = urlInput.value.trim();
-        if (!url) {
-          showToast('Collez d’abord un lien', 'error');
-          return;
-        }
+        if (!url) { showToast('Collez d’abord un lien', 'error'); return; }
         copyText(buildYtdlpCommand(url, getOptions()));
       };
       document.getElementById('btnCopyCmdQuick').addEventListener('click', copyCurrentCmd);
@@ -847,11 +1136,9 @@
       });
 
       document.getElementById('btnAddQueueQuick').addEventListener('click', () => {
+        haptic(10);
         const url = urlInput.value.trim();
-        if (!url) {
-          showToast('Collez d’abord un lien', 'error');
-          return;
-        }
+        if (!url) { showToast('Collez d’abord un lien', 'error'); return; }
         state.queue.unshift({
           id: 'q_' + Date.now(),
           url,
@@ -863,31 +1150,28 @@
         showToast('Ajouté à la file d’attente', 'success');
       });
 
-      // Tabs
-      const tabHistory = document.getElementById('tabHistory');
-      const tabQueue = document.getElementById('tabQueue');
-      const panelHistory = document.getElementById('panelHistory');
-      const panelQueue = document.getElementById('panelQueue');
-      const exportActions = document.getElementById('queueExportActions');
-
-      tabHistory.addEventListener('click', () => {
-        state.activeTab = 'history';
-        tabHistory.className = 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white';
-        tabQueue.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-white';
-        panelHistory.classList.remove('hidden');
-        panelQueue.classList.add('hidden');
-        exportActions.classList.add('hidden');
-        exportActions.classList.remove('flex');
-      });
-
-      tabQueue.addEventListener('click', () => {
-        state.activeTab = 'queue';
-        tabQueue.className = 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white';
-        tabHistory.className = 'rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-white';
-        panelQueue.classList.remove('hidden');
-        panelHistory.classList.add('hidden');
-        exportActions.classList.remove('hidden');
-        exportActions.classList.add('flex');
+      // Bottom Tabs
+      const tabs = [
+        { btn: 'tabHistory', panel: 'panelHistory', id: 'history' },
+        { btn: 'tabQueue', panel: 'panelQueue', id: 'queue' },
+        { btn: 'tabStats', panel: 'panelStats', id: 'stats' }
+      ];
+      tabs.forEach(t => {
+        document.getElementById(t.btn).addEventListener('click', () => {
+          state.activeTab = t.id;
+          tabs.forEach(x => {
+            const b = document.getElementById(x.btn);
+            const p = document.getElementById(x.panel);
+            const active = x.id === t.id;
+            b.className = active
+              ? 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-white'
+              : 'rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 transition hover:text-white';
+            p.classList.toggle('hidden', !active);
+          });
+          const batchBar = document.getElementById('queueBatchActions');
+          batchBar.classList.toggle('hidden', t.id !== 'queue');
+          batchBar.classList.toggle('flex', t.id === 'queue');
+        });
       });
 
       document.getElementById('panelHistory').addEventListener('click', e => {
@@ -912,6 +1196,7 @@
         }
       });
 
+      document.getElementById('btnDownloadBatchZip').addEventListener('click', handleBatchZipDownload);
       document.getElementById('btnExportBat').addEventListener('click', () => exportScript('win'));
       document.getElementById('btnExportSh').addEventListener('click', () => exportScript('unix'));
       document.getElementById('btnClearQueue').addEventListener('click', () => {
@@ -928,10 +1213,13 @@
       document.getElementById('btnServerStatus').addEventListener('click', () => {
         serverModal.classList.remove('hidden');
         serverModal.classList.add('flex');
+        checkHealth(true);
       });
-      document.getElementById('btnCloseServerModal').addEventListener('click', () => {
-        serverModal.classList.add('hidden');
-        serverModal.classList.remove('flex');
+      ['btnCloseServerModal', 'btnDoneServerModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => {
+          serverModal.classList.add('hidden');
+          serverModal.classList.remove('flex');
+        });
       });
 
       document.getElementById('btnOpenGuide').addEventListener('click', () => {
@@ -964,7 +1252,7 @@
           return;
         }
         fb.className = 'rounded-xl border border-indigo-500/30 bg-indigo-950/60 p-3 text-xs text-indigo-200';
-        fb.textContent = 'Connexion en cours...';
+        fb.textContent = 'Test en cours...';
         fb.classList.remove('hidden');
         try {
           const resp = await fetch(`${raw}/api/health`);
@@ -973,13 +1261,47 @@
           state.backendUrl = raw;
           saveStorage('clipfetch_backend', raw);
           updateServerBadge();
+          document.getElementById('engineVersionText').textContent = `Version : ${data.yt_dlp_version || 'OK'} · FFmpeg ${data.ffmpeg_available ? 'OK' : 'Absent'}`;
           fb.className = 'rounded-xl border border-emerald-500/30 bg-emerald-950/60 p-3 text-xs text-emerald-200';
           fb.textContent = `Connecté ! yt-dlp ${data.yt_dlp_version || 'OK'} prêt.`;
           showToast('Serveur connecté !', 'success');
         } catch (err) {
           fb.className = 'rounded-xl border border-red-500/30 bg-red-950/60 p-3 text-xs text-red-200';
-          fb.textContent = 'Serveur injoignable. Vérifiez que votre instance est bien en ligne.';
+          fb.textContent = 'Serveur injoignable.';
         }
+      });
+
+      document.getElementById('btnUpdateEngine').addEventListener('click', async () => {
+        if (!state.backendUrl) { showToast('Connectez votre serveur d’abord', 'error'); return; }
+        const btn = document.getElementById('btnUpdateEngine');
+        btn.disabled = true;
+        showToast('Mise à jour de yt-dlp sur le serveur...', 'info');
+        try {
+          const resp = await fetch(`${state.backendUrl.replace(/\/$/, '')}/api/update-engine`, { method: 'POST' });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || 'Erreur');
+          document.getElementById('engineVersionText').textContent = `Version : ${data.version || 'À jour'}`;
+          showToast('Moteur yt-dlp mis à jour !', 'success');
+        } catch (err) {
+          showToast('Mise à jour impossible pour le moment', 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btnSaveCookies').addEventListener('click', () => {
+        state.cookiesText = document.getElementById('cookiesInput').value.trim();
+        saveStorage('clipfetch_cookies', state.cookiesText);
+        updateServerBadge();
+        showToast(state.cookiesText ? 'Cookies enregistrés' : 'Cookies effacés', 'success');
+      });
+
+      document.getElementById('btnClearCookies').addEventListener('click', () => {
+        state.cookiesText = '';
+        document.getElementById('cookiesInput').value = '';
+        saveStorage('clipfetch_cookies', '');
+        updateServerBadge();
+        showToast('Cookies effacés', 'info');
       });
 
       if (window.lucide) window.lucide.createIcons();
