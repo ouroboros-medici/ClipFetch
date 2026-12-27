@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ClipFetch — Téléchargeur Vidéo HD Rapide</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="icon" type="image/png" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -582,6 +588,23 @@
           </div>
         `).join('');
       }
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      // Handle links shared directly from Android Share menu (TikTok, YouTube, Instagram, etc.)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const sharedRaw = params.get('shared_url') || params.get('shared_text') || '';
+        const urlMatch = sharedRaw.match(/https?:\/\/[^\s]+/i);
+        if (urlMatch) {
+          document.getElementById('urlInput').value = urlMatch[0];
+          updateLiveUI();
+          window.history.replaceState({}, '', '/');
+          showToast('Lien reçu ! Appuyez sur Télécharger', 'success');
+        }
+      } catch (e) {}
 
       if (window.lucide) window.lucide.createIcons();
     }
